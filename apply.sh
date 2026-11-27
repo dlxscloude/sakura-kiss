@@ -392,6 +392,11 @@ apply_compositor() {
 			-e "s/method = .*/method = \"$picom_blur_method\";/g" \
 			-e "s/strength = .*/strength = $picom_blur_strength;/g"
 	fi
+
+	# reload picom if running
+	if pgrep -x picom >/dev/null 2>&1; then
+		bash "$PATH_OBOX/scripts/ob-picom" &
+	fi
 }
 
 # Create Theme File -------------------------
