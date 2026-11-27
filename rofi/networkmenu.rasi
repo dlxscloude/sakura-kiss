@@ -60,9 +60,9 @@ window {
     enabled:                     true;
     margin:                      0px;
     padding:                     0px;
-    border:                      0px solid;
-    border-radius:               0px;
-    border-color:                @border-colour;
+    border:                      2px solid;
+    border-radius:               12px;
+    border-color:                #f5c2e7;
     cursor:                      "default";
     background-color:            @background-colour;
 }

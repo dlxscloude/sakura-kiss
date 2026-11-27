@@ -63,6 +63,19 @@ apply_polybar() {
 		ALTMAGENTA = ${color13}
 		ALTCYAN = ${color14}
 		ALTWHITE = ${color15}
+
+		SAKURA = #f5c2e7
+		CORAL = #f38ba8
+		LAVENDER = #b4befe
+		PEACH = #fab387
+		SLATE = #313244
+		SURFACE0 = #313244
+		SURFACE1 = #45475a
+		SURFACE2 = #585b70
+		BASE = #1e1e2e
+		MANTLE = #181825
+		BAR_BG = #cc1e1e2e
+		TRANSPARENT = #00000000
 	EOF
 }
 
@@ -97,10 +110,10 @@ apply_rofi() {
 	# rewrite colors file
 	cat > ${PATH_ROFI}/shared/colors.rasi <<- EOF
 		* {
-		    background:     ${element_bg};
+		    background:     #1e1e2ee0;
 		    background-alt: ${altbackground};
 		    foreground:     ${element_fg};
-		    selected:       ${element_hl};
+		    selected:       #f5c2e7;
 		    active:         ${element_ac};
 		    urgent:         ${element_ur};
 		}
@@ -228,6 +241,11 @@ apply_appearance() {
 
 # Openbox -----------------------------------
 apply_obconfig () {
+	if [[ -d "$TDIR/openbox-3" ]]; then
+		mkdir -p "$HOME/.themes/$ob_theme/openbox-3"
+		cp -r "$TDIR/openbox-3/"* "$HOME/.themes/$ob_theme/openbox-3/"
+	fi
+
 	namespace="http://openbox.org/3.4/rc"
 	config="$PATH_OBOX/rc.xml"
 
@@ -283,38 +301,43 @@ apply_obconfig () {
 
 # Dunst -------------------------------------
 apply_dunst() {
-	# modify dunst config
-	sed -i ${PATH_DUNST}/dunstrc \
-		-e "s/width = .*/width = $dunst_width/g" \
-		-e "s/height = .*/height = $dunst_height/g" \
-		-e "s/offset = .*/offset = $dunst_offset/g" \
-		-e "s/origin = .*/origin = $dunst_origin/g" \
-		-e "s/font = .*/font = $dunst_font/g" \
-		-e "s/frame_width = .*/frame_width = $dunst_border/g" \
-		-e "s/separator_height = .*/separator_height = $dunst_separator/g" \
-		-e "s/line_height = .*/line_height = $dunst_separator/g"
+	if [[ -f "$TDIR/dunst/dunstrc" ]]; then
+		cp "$TDIR/dunst/dunstrc" "${PATH_DUNST}/dunstrc"
+	else
+		# modify dunst config
+		sed -i ${PATH_DUNST}/dunstrc \
+			-e "s/width = .*/width = $dunst_width/g" \
+			-e "s/height = .*/height = $dunst_height/g" \
+			-e "s/offset = .*/offset = $dunst_offset/g" \
+			-e "s/origin = .*/origin = $dunst_origin/g" \
+			-e "s/font = .*/font = $dunst_font/g" \
+			-e "s/frame_width = .*/frame_width = $dunst_border/g" \
+			-e "s/separator_height = .*/separator_height = $dunst_separator/g" \
+			-e "s/line_height = .*/line_height = $dunst_separator/g" \
+			-e "s/corner_radius = .*/corner_radius = 10/g"
 
-	# modify colors
-	sed -i '/urgency_low/Q' ${PATH_DUNST}/dunstrc
-	cat >> ${PATH_DUNST}/dunstrc <<- _EOF_
-		[urgency_low]
-		timeout = 2
-		background = "${background}"
-		foreground = "${foreground}"
-		frame_color = "${altbackground}"
+		# modify colors
+		sed -i '/urgency_low/Q' ${PATH_DUNST}/dunstrc
+		cat >> ${PATH_DUNST}/dunstrc <<- _EOF_
+			[urgency_low]
+			timeout = 2
+			background = "${background}"
+			foreground = "${foreground}"
+			frame_color = "${color13}"
 
-		[urgency_normal]
-		timeout = 5
-		background = "${background}"
-		foreground = "${foreground}"
-		frame_color = "${altbackground}"
+			[urgency_normal]
+			timeout = 5
+			background = "${background}"
+			foreground = "${foreground}"
+			frame_color = "${color13}"
 
-		[urgency_critical]
-		timeout = 0
-		background = "${background}"
-		foreground = "${color1}"
-		frame_color = "${color1}"
-	_EOF_
+			[urgency_critical]
+			timeout = 0
+			background = "${background}"
+			foreground = "${color1}"
+			frame_color = "${color1}"
+		_EOF_
+	fi
 
 	# restart dunst
 	pkill dunst && dunst &
@@ -355,16 +378,20 @@ apply_plank() {
 apply_compositor() {
 	picom_cfg="$PATH_CONF/picom.conf"
 
-	# modify picom config
-	sed -i "$picom_cfg" \
-		-e "s/backend = .*/backend = \"$picom_backend\";/g" \
-		-e "/#-cr-start/,/#-cr-end/c\#-cr-start\ncorner-radius = $picom_corner;\n#-cr-end" \
-		-e "s/shadow-radius = .*/shadow-radius = $picom_shadow_r;/g" \
-		-e "s/shadow-opacity = .*/shadow-opacity = $picom_shadow_o;/g" \
-		-e "s/shadow-offset-x = .*/shadow-offset-x = $picom_shadow_x;/g" \
-		-e "s/shadow-offset-y = .*/shadow-offset-y = $picom_shadow_y;/g" \
-		-e "s/method = .*/method = \"$picom_blur_method\";/g" \
-		-e "s/strength = .*/strength = $picom_blur_strength;/g"
+	if [[ -f "$TDIR/picom/picom.conf" ]]; then
+		cp "$TDIR/picom/picom.conf" "$picom_cfg"
+	else
+		# modify picom config
+		sed -i "$picom_cfg" \
+			-e "s/backend = .*/backend = \"$picom_backend\";/g" \
+			-e "/#-cr-start/,/#-cr-end/c\#-cr-start\ncorner-radius = $picom_corner;\n#-cr-end" \
+			-e "s/shadow-radius = .*/shadow-radius = $picom_shadow_r;/g" \
+			-e "s/shadow-opacity = .*/shadow-opacity = $picom_shadow_o;/g" \
+			-e "s/shadow-offset-x = .*/shadow-offset-x = $picom_shadow_x;/g" \
+			-e "s/shadow-offset-y = .*/shadow-offset-y = $picom_shadow_y;/g" \
+			-e "s/method = .*/method = \"$picom_blur_method\";/g" \
+			-e "s/strength = .*/strength = $picom_blur_strength;/g"
+	fi
 }
 
 # Create Theme File -------------------------
